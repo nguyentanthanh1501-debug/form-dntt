@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2"},"description":"Form De nghi thanh toan (DNTT) - WinCommerce, Phong Hanh chinh Mien Nam. Static form, saves to Google Sheet via Apps Script.","name":"form-dntt","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
