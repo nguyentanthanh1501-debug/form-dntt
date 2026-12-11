@@ -218,9 +218,9 @@
           <h2>2 · Người thụ hưởng (nhà cung cấp)</h2>
           <div class="grid">
             <div class="full">
-              <label class="flabel" for="f-maNCC">Mã NCC — gõ mã hoặc tên để tìm <span class="req">*</span></label>
+              <label class="flabel" for="f-maNCC">Mã NCC — gõ mã, tên hoặc MST để tìm <span class="req">*</span></label>
               <div class="vendor-box">
-                <input type="text" id="f-maNCC" placeholder="Vd: 2851438 hoặc BATCO" autocomplete="off" />
+                <input type="text" id="f-maNCC" placeholder="Vd: 2851438, BATCO hoặc MST" autocomplete="off" />
                 <div class="vendor-list" id="vendorList"></div>
               </div>
               <div class="hint" id="vendorHint" style="display:none;">Mã chưa có trong danh sách — nhập tay tên/STK/ngân hàng.</div>
@@ -543,7 +543,8 @@
                     code: String(v.ma == null ? "" : v.ma),
                     name: String(v.ten == null ? "" : v.ten),
                     stk: String(v.stk == null ? "" : v.stk),
-                    bank: String(v.nganHang == null ? "" : v.nganHang)
+                    bank: String(v.nganHang == null ? "" : v.nganHang),
+                    mst: String(v.mst == null ? "" : v.mst)
                   };
                 });
               }
@@ -664,7 +665,7 @@
         var q = boDau(maInput.value.trim());
         var matches = VENDORS.filter(function(v){
           if(!q) return true;
-          return boDau(v.code).indexOf(q) !== -1 || boDau(v.name).indexOf(q) !== -1;
+          return boDau(v.code).indexOf(q) !== -1 || boDau(v.name).indexOf(q) !== -1 || boDau(v.mst).indexOf(q) !== -1;
         }).slice(0, 30);
         vList.innerHTML = "";
         if(matches.length === 0){
@@ -698,11 +699,18 @@
         for(var i=0;i<VENDORS.length;i++){
           if(boDau(VENDORS[i].code) === q) return VENDORS[i];
         }
+        /* Gõ MST đầy đủ khớp đúng 1 vendor cũng tự điền như khi gõ mã NCC.
+           Danh sách dự phòng nhúng sẵn không có MST nên vòng này tự bỏ qua. */
+        for(var j=0;j<VENDORS.length;j++){
+          if(VENDORS[j].mst && boDau(VENDORS[j].mst) === q) return VENDORS[j];
+        }
         return null;
       }
       function apDungVendor(v){
-        /* Tự điền Tên/STK/Ngân hàng. STK hoặc ngân hàng trống (vd Phú Lê 2850383,
+        /* Tự điền mã NCC + Tên/STK/Ngân hàng. Khi khớp qua MST, ô mã cũng về
+           đúng mã NCC của vendor đó. STK hoặc ngân hàng trống (vd Phú Lê 2850383,
            mã "Chưa Có") thì ghi trống — các ô vẫn sửa tay được. */
+        maInput.value = v.code;
         $("f-tenNCC").value = v.name;
         $("f-stk").value = v.stk || "";
         $("f-nganHang").value = v.bank || "";
